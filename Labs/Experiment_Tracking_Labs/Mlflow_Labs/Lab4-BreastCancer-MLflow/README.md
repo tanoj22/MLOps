@@ -72,9 +72,9 @@ commit it ran from
 
 ![predict.py output](screenshots/7_predict.png)
 
-**8. GitHub Actions**: the tests run automatically on push
+**8. GitHub Actions**: the workflow ran automatically on push and passed, uploading the test report
 
-![GitHub Actions run](screenshots/8_github_actions.png)
+![GitHub Actions run](screenshots/8_github_actions.webp)
 
 ---
 
