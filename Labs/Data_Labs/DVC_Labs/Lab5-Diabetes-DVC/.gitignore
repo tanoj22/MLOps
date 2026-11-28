@@ -6,3 +6,5 @@ pytest-report.xml
 /dvc-storage/
 # the repo root ignores *.json; DVC metrics must be committed
 !metrics.json
+# HTML from `dvc plots show`
+/dvc_plots/

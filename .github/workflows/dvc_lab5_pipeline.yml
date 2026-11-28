@@ -21,6 +21,8 @@ jobs:
     steps:
     - name: Checkout code
       uses: actions/checkout@v4
+      with:
+        fetch-depth: 0  # full history, so DVC can compare metrics across commits
 
     - name: Set up Python
       uses: actions/setup-python@v5
@@ -49,6 +51,12 @@ jobs:
       run: |
         dvc metrics diff HEAD
         git diff --exit-code metrics.json
+
+    - name: Compare metrics across the data versions (v1 commit vs now)
+      run: |
+        V1=$(git log --format=%H -1 --grep="data v1")
+        dvc metrics diff "$V1" HEAD
+        dvc params diff "$V1" HEAD
 
     - name: Upload test results
       if: always()

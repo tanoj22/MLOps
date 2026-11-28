@@ -36,7 +36,7 @@ stages:
     params:
       params.yaml:
         train:
-          model: ridge
+          model: gradient_boosting
           seed: 42
           ridge:
             alpha: 1.0
@@ -51,8 +51,8 @@ stages:
     outs:
     - path: models/model.joblib
       hash: md5
-      md5: 2fb1cc7311a8455dc7c0be307b377000
-      size: 1681
+      md5: 3e211bcf878bb6312ee1777dcb71cc4c
+      size: 155297
   evaluate:
     cmd: python src/evaluate.py
     deps:
@@ -62,8 +62,8 @@ stages:
       size: 5247
     - path: models/model.joblib
       hash: md5
-      md5: 2fb1cc7311a8455dc7c0be307b377000
-      size: 1681
+      md5: 3e211bcf878bb6312ee1777dcb71cc4c
+      size: 155297
     - path: src/evaluate.py
       hash: md5
       md5: 46382ff63a9469f3bf8e8848867a72fe
@@ -71,9 +71,9 @@ stages:
     outs:
     - path: metrics.json
       hash: md5
-      md5: af98e10347ff0c26f04fb61dc8e33891
-      size: 71
+      md5: 2352f7f5ddf7bfc3e50f4c14620d20bc
+      size: 72
     - path: plots/predictions.csv
       hash: md5
-      md5: 4c681eeb5f540dedd300d55ad335168f
-      size: 1109
+      md5: 581835a6eac6a73cf6842bfba1183f45
+      size: 1112

@@ -3,7 +3,7 @@ prepare:
   seed: 42
 
 train:
-  model: ridge          # ridge | random_forest | gradient_boosting
+  model: gradient_boosting # ridge | random_forest | gradient_boosting
   seed: 42
   ridge:
     alpha: 1.0
