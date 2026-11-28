@@ -1,0 +1,58 @@
+name: Testing DVC Lab5 (Diabetes) pipeline
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "Labs/Data_Labs/DVC_Labs/Lab5-Diabetes-DVC/**"
+      - ".github/workflows/dvc_lab5_pipeline.yml"
+  pull_request:
+    paths:
+      - "Labs/Data_Labs/DVC_Labs/Lab5-Diabetes-DVC/**"
+      - ".github/workflows/dvc_lab5_pipeline.yml"
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Labs/Data_Labs/DVC_Labs/Lab5-Diabetes-DVC
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+        cache: pip
+        cache-dependency-path: Labs/Data_Labs/DVC_Labs/Lab5-Diabetes-DVC/requirements*.txt
+
+    - name: Install dependencies
+      run: pip install -r requirements-dev.txt
+
+    - name: Run tests and generate XML report
+      run: pytest -v --junitxml=pytest-report.xml
+
+    # The data itself isn't in git (only its .dvc hash). CI has no access to the DVC remote, so it
+    # rebuilds the raw file; the tests above already checked it matches the committed hash.
+    - name: Rebuild the raw data
+      run: python src/get_data.py
+
+    - name: Reproduce the DVC pipeline
+      run: |
+        dvc repro
+        dvc metrics show
+
+    - name: Check the reproduced metrics match the committed ones
+      run: |
+        dvc metrics diff HEAD
+        git diff --exit-code metrics.json
+
+    - name: Upload test results
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: dvc-lab5-test-results
+        path: Labs/Data_Labs/DVC_Labs/Lab5-Diabetes-DVC/pytest-report.xml

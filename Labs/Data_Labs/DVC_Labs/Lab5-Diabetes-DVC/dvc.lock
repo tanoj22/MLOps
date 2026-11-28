@@ -1,0 +1,79 @@
+schema: '2.0'
+stages:
+  prepare:
+    cmd: python src/prepare.py
+    deps:
+    - path: data/raw/diabetes.csv
+      hash: md5
+      md5: 17d1ca606d249091ea20141dee2de3e3
+      size: 17468
+    - path: src/prepare.py
+      hash: md5
+      md5: 0f28bb65094907129c7d04f278747896
+      size: 1727
+    params:
+      params.yaml:
+        prepare:
+          test_size: 0.2
+          seed: 42
+    outs:
+    - path: data/processed
+      hash: md5
+      md5: 564a30c7f72ecbb8b306fb3f12b3667f.dir
+      size: 17566
+      nfiles: 2
+  train:
+    cmd: python src/train.py
+    deps:
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 13e42df902c6c6c6f2a33ff645be8045
+      size: 14013
+    - path: src/train.py
+      hash: md5
+      md5: a5780c38f98e53da06964873d1925e21
+      size: 1445
+    params:
+      params.yaml:
+        train:
+          model: ridge
+          seed: 42
+          ridge:
+            alpha: 1.0
+          random_forest:
+            n_estimators: 300
+            max_depth: 5
+            min_samples_leaf: 5
+          gradient_boosting:
+            n_estimators: 200
+            learning_rate: 0.05
+            max_depth: 2
+    outs:
+    - path: models/model.joblib
+      hash: md5
+      md5: 72c6f126d730273ef36226aa931b6ff4
+      size: 1681
+  evaluate:
+    cmd: python src/evaluate.py
+    deps:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: 55fc368c867ab7b6628e2b71db2ae9c5
+      size: 3553
+    - path: models/model.joblib
+      hash: md5
+      md5: 72c6f126d730273ef36226aa931b6ff4
+      size: 1681
+    - path: src/evaluate.py
+      hash: md5
+      md5: 46382ff63a9469f3bf8e8848867a72fe
+      size: 1449
+    outs:
+    - path: metrics.json
+      hash: md5
+      md5: 4c72611e5d0c8ef9baa57a67f41728d5
+      size: 72
+    - path: plots/predictions.csv
+      hash: md5
+      md5: 6f1cac5538423bbe7e08515277fefd45
+      size: 748
