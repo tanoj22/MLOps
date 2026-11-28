@@ -75,9 +75,10 @@ data back to 300 patients (301 lines with the header); returning to `HEAD` bring
 ![dvc pull](screenshots/6_dvc_pull.png)
 
 **7. GitHub Actions**: the workflow rebuilt the data, reproduced the pipeline and compared the data
-versions on Linux
+versions on Linux: from the v1 commit to now, R² rose by 0.034 and RMSE fell by 7.6, and the model
+changed from Ridge to Gradient Boosting
 
-![GitHub Actions run](screenshots/7_github_actions.png)
+![GitHub Actions run](screenshots/7_github_actions.webp)
 
 ---
 
