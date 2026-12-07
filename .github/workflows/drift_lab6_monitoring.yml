@@ -1,0 +1,60 @@
+name: Testing Drift Monitoring Lab6 (California Housing)
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "Labs/Data_Labs/Data_Monitoring/Lab6-Housing-Drift/**"
+      - ".github/workflows/drift_lab6_monitoring.yml"
+  pull_request:
+    paths:
+      - "Labs/Data_Labs/Data_Monitoring/Lab6-Housing-Drift/**"
+      - ".github/workflows/drift_lab6_monitoring.yml"
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Labs/Data_Labs/Data_Monitoring/Lab6-Housing-Drift
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+        cache: pip
+        cache-dependency-path: Labs/Data_Labs/Data_Monitoring/Lab6-Housing-Drift/requirements*.txt
+
+    - name: Install dependencies
+      run: pip install -r requirements-dev.txt
+
+    - name: Run tests and generate XML report
+      run: pytest -v -W ignore --junitxml=pytest-report.xml
+
+    - name: Run the monitor on all batches
+      run: python src/monitor.py
+
+    - name: Drift gate lets a healthy batch through
+      run: python src/monitor.py --batch week1_same_region --fail-on-drift
+
+    - name: Drift gate blocks the drifted batches
+      run: |
+        for batch in week2_new_region week3_income_bug; do
+          if python src/monitor.py --batch "$batch" --fail-on-drift; then
+            echo "::error::$batch should have been blocked"; exit 1
+          fi
+          echo "$batch was blocked as expected"
+        done
+
+    - name: Upload test results and drift reports
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: drift-lab6-reports
+        path: |
+          Labs/Data_Labs/Data_Monitoring/Lab6-Housing-Drift/pytest-report.xml
+          Labs/Data_Labs/Data_Monitoring/Lab6-Housing-Drift/reports/
