@@ -67,7 +67,7 @@ the reference
 **4. GitHub Actions**: tests pass, the gate lets week 1 through and blocks weeks 2 and 3, and the
 HTML reports are uploaded as an artifact
 
-![GitHub Actions run](screenshots/4_github_actions.png)
+![GitHub Actions run](screenshots/4_github_actions.webp)
 
 ---
 
