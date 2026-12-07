@@ -53,11 +53,29 @@ Evidently compares each column's distribution in the batch against the reference
 
 **1. Tests pass**: all 8 `PASSED`
 
-![pytest output](screenshots/1_tests.png)
+```
+tests/test_monitor.py::test_batches_have_expected_size_and_regions PASSED
+tests/test_monitor.py::test_batches_never_overlap_the_reference PASSED
+tests/test_monitor.py::test_income_bug_only_changes_income PASSED
+tests/test_monitor.py::test_model_fits_reference_well PASSED
+tests/test_monitor.py::test_same_region_batch_is_healthy PASSED
+tests/test_monitor.py::test_new_region_raises_dataset_drift PASSED
+tests/test_monitor.py::test_income_bug_is_caught_by_prediction_drift PASSED
+tests/test_monitor.py::test_reports_and_summary_are_written PASSED
+============================= 8 passed in 16.44s ==============================
+```
 
 **2. The monitor**: one healthy week, two alerts
 
-![monitor output](screenshots/2_monitor.png)
+```
+batch                 rows  drift share  pred drift      R2    MAE  status
+week1_same_region     3000         0.11       False   0.857  0.291  ok
+                    drifted: AveOccup
+week2_new_region      3000         0.67        True  -0.464  1.071  ALERT
+                    drifted: HouseAge, AveRooms, Population, Latitude, Longitude, prediction
+week3_income_bug      2826         0.22        True  -1.683  1.791  ALERT
+                    drifted: MedInc, prediction
+```
 
 **3. Evidently drift report for week 2**: the drifted columns and their distributions compared with
 the reference
